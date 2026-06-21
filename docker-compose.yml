@@ -1,0 +1,59 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - apps_json
+    image: hr-photo-checkin:latest
+    container_name: hr-checkin-app
+    entrypoint: ["/home/frappe/frappe-bench/entrypoint.sh"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      MYSQL_ROOT_PASSWORD: admin
+      REDIS_CACHE: redis:6379
+      REDIS_QUEUE: redis:6379
+      ADMIN_PASSWORD: admin
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - logs:/home/frappe/frappe-bench/logs
+      - ./scripts/entrypoint.sh:/home/frappe/frappe-bench/entrypoint.sh
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: mariadb:10.6
+    container_name: hr-checkin-db
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --skip-innodb-read-only-compressed
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=admin"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:6.2-alpine
+    container_name: hr-checkin-redis
+    volumes:
+      - redis-data:/data
+
+secrets:
+  apps_json:
+    file: ./apps.json
+
+volumes:
+  sites:
+  logs:
+  db-data:
+  redis-data:

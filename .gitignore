@@ -1,0 +1,4 @@
+frappe_docker/
+apps/
+hr_photo_checkin/
+.env

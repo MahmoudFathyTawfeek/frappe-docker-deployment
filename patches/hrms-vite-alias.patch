@@ -1,0 +1,30 @@
+diff --git a/frontend/vite.config.js b/frontend/vite.config.js
+index c7ca395..6c30c24 100644
+--- a/frontend/vite.config.js
++++ b/frontend/vite.config.js
+@@ -59,10 +59,21 @@ export default defineConfig({
+ 		}),
+ 	],
+ 	resolve: {
+-		alias: {
+-			"@": path.resolve(__dirname, "src"),
+-		},
+-	},
++                alias: {
++                        ...(process.env.HR_OVERRIDE_DIR
++                                ? {
++                                        "@/components/CheckInPanel.vue": path.resolve(
++                                                process.env.HR_OVERRIDE_DIR,
++                                                "CheckInPanel.vue"
++                                        ),
++                                        "frappe-ui": path.resolve(__dirname, "node_modules/frappe-ui"),
++                                        "@ionic/vue": path.resolve(__dirname, "node_modules/@ionic/vue"),
++                                        vue: path.resolve(__dirname, "node_modules/vue"),
++                                  }
++                                : {}),
++                        "@": path.resolve(__dirname, "src"),
++                },
++        },
+ 	build: {
+ 		outDir: "../hrms/public/frontend",
+ 		emptyOutDir: true,
